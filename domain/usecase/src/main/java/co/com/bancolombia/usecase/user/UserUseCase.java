@@ -11,6 +11,13 @@ public class UserUseCase {
     private final UserRepository repository;
 
     public Mono<User> registerUser(User user) {
-        return null;
+        return repository.validateUserExists(user.getId())
+                .filter(exists -> !exists)
+                .flatMap(exists -> repository.registerUser(user))
+                .switchIfEmpty(Mono.error(() -> new Exception("User already exists")));
+    }
+
+    public Mono<User> findUserById(Long id) {
+        return repository.findUserById(id);
     }
 }
